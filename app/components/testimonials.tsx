@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { imageSources } from "./image-sources";
 import { TestimonialCarousel } from "./testimonial-carousel";
 
 type Video = { provider: "youtube" | "wistia"; id: string } | { provider: "local"; filename: string };
@@ -96,9 +97,9 @@ const students: Student[] = [
 ];
 
 const speakers: Member[] = [
-  { name: "Omar Idriss", image: "temoin-omar-idriss.jpg", video: { provider: "local", filename: "omar-idriss" } },
-  { name: "Mouhamad Cherif", image: "temoin-mouhamad-cherif.jpg", video: { provider: "local", filename: "mouhamad-cherif" } },
-  { name: "Fadima Diouf", image: "temoin-fadima-diouf.jpg", video: { provider: "local", filename: "fadima-diouf" } },
+  { name: "Omar Idriss", image: "temoin-omar-idriss.webp", video: { provider: "local", filename: "omar-idriss" } },
+  { name: "Mouhamad Cherif", image: "temoin-mouhamad-cherif.webp", video: { provider: "local", filename: "mouhamad-cherif" } },
+  { name: "Fadima Diouf", image: "temoin-fadima-diouf.webp", video: { provider: "local", filename: "fadima-diouf" } },
 ];
 
 function playbackUrl(video: Video) {
@@ -115,6 +116,8 @@ function Thumbnail({ member, portrait = false }: { member: Member; portrait?: bo
   const photo = (
     <img
       src={poster}
+      srcSet={portrait ? imageSources(poster, 720, [360]) : undefined}
+      sizes={portrait ? "auto, (max-width: 760px) min(62vw, 260px), 260px" : undefined}
       width={portrait ? 720 : 800}
       height={portrait ? 1280 : 500}
       alt={video ? "" : name}

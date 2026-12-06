@@ -264,6 +264,7 @@ body {
   font-size: 34px;
   color: var(--izi-lilac) !important;
   text-shadow: 0 0 20px rgba(124,58,237,.7);
+  overflow-wrap: anywhere;
 }
 
 .izi-metric strong.izi-small {
@@ -450,7 +451,7 @@ body {
 
 .izi-bonus-grid {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,24rem),1fr));
   gap: 24px;
   max-width: 1180px;
   margin: 56px auto 0;
@@ -645,6 +646,12 @@ body {
   margin-right: auto !important;
 }
 
+@media (min-width:761px) and (max-width:1080px) {
+  .izi-testis {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
 @media (max-width:760px) {
   .izi.izi-pdvhero {
     padding: 22px 0 0;
@@ -745,8 +752,12 @@ body {
     padding: 13px 2px;
   }
 
+  .izi-total {
+    container-type: inline-size;
+  }
+
   .izi-total .izi-now {
-    font-size: 40px;
+    font-size: min(40px,15cqi);
   }
 
   .izi-total p {
@@ -916,58 +927,54 @@ body {
 }
 
 .izi-cta-anim {
-  position: relative !important;
-  overflow: hidden !important;
+  position: relative;
   isolation: isolate;
-  animation: izi-cta-pulse 2.6s cubic-bezier(.45,0,.55,1) infinite;
-  transition: transform .35s cubic-bezier(.2,.8,.2,1),filter .35s ease !important;
 }
 
-.izi-cta-anim::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(100deg,transparent 0%,rgba(255,255,255,.45) 50%,transparent 100%);
-  transform: skewX(-20deg);
-  animation: izi-cta-shine 3.6s cubic-bezier(.4,0,.2,1) infinite;
+.izi-cta-anim .reservation-label {
+  position: relative;
+  overflow: hidden;
 }
 
-.izi-cta-anim:hover {
-  transform: translateY(-2px) scale(1.03);
-  filter: brightness(1.08);
-}
-
-.izi-cta-anim:active {
-  transform: scale(.98);
+@media (prefers-reduced-motion: no-preference) {
+  .izi-cta-anim {
+    transition: transform .35s cubic-bezier(.2,.8,.2,1),filter .35s ease;
+  }
+  .izi-cta-anim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 36px 3px rgba(124,58,237,.85);
+    animation: izi-cta-pulse 2.6s cubic-bezier(.45,0,.55,1) infinite;
+  }
+  .izi-cta-anim .reservation-label::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    pointer-events: none;
+    background: linear-gradient(100deg,transparent 0%,rgba(255,255,255,.45) 50%,transparent 100%);
+    animation: izi-cta-shine 3.6s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  .izi-cta-anim:hover {
+    transform: translateY(-2px) scale(1.03);
+    filter: brightness(1.08);
+  }
+  .izi-cta-anim:active {
+    transform: scale(.98);
+  }
 }
 
 @keyframes izi-cta-pulse {
-  0%,100% {
-    box-shadow: 0 0 0 0 rgba(124,58,237,.55),0 0 24px rgba(124,58,237,.45);
-  }
-
-  50% {
-    box-shadow: 0 0 0 10px rgba(124,58,237,0),0 0 44px rgba(124,58,237,.85);
-  }
+  0%,100% { opacity: .48; }
+  50% { opacity: 1; }
 }
 
 @keyframes izi-cta-shine {
-  0%,55% {
-    left: -60%;
-  }
-
-  100% {
-    left: 130%;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .izi-cta-anim,.izi-cta-anim::after {
-    animation: none !important;
-  }
+  0%,55% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(325%) skewX(-20deg); }
 }

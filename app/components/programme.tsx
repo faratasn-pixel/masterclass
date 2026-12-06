@@ -35,24 +35,19 @@ type ArtworkProps = {
 
 function Artwork({ src, alt, width, height, sizes, smallerWidths, className, priority }: ArtworkProps) {
   return (
-    <picture style={{ display: "contents" }}>
-      <source
-        media="(prefers-reduced-data: reduce)"
-        srcSet={imageSources(src, width, smallerWidths)}
-        sizes={sizes}
-      />
-      <img
-        className={className}
-        src={src}
-        width={width}
-        height={height}
-        style={{ aspectRatio: `${width} / ${height}` }}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-        decoding={priority ? undefined : "async"}
-      />
-    </picture>
+    <img
+      className={className}
+      src={src}
+      srcSet={imageSources(src, width, smallerWidths)}
+      sizes={sizes}
+      width={width}
+      height={height}
+      style={{ aspectRatio: `${width} / ${height}` }}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding={priority ? undefined : "async"}
+    />
   );
 }
 
@@ -76,7 +71,6 @@ function BundleImage({ hero = false }: { hero?: boolean }) {
 export function Hero() {
   return (
     <div className="izi izi-hero izi-pdvhero">
-      <link rel="preload" as="image" href={bundleSrc} fetchPriority="high" media="not all and (prefers-reduced-data: reduce)" />
       <div className="izi-wrap">
         <div className="izi-pill izi-mono">
           <span className="izi-dot" aria-hidden="true" />

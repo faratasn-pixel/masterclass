@@ -1,3 +1,5 @@
+@import "./announcement-font.css";
+
 html {
   box-sizing: border-box;
   scroll-behavior: smooth;
@@ -56,16 +58,22 @@ main:focus { outline: none; }
 }
 .reservation { display: flex; flex-direction: column; margin: 20px 0 15px; }
 .reservation-link {
+  --reservation-padding: 20px 70px;
   align-self: center;
   text-align: center;
   background: #8022fe;
   color: white;
-  padding: 20px 70px;
   border-radius: 90px;
   border-bottom: 3px solid transparent;
   font: 700 22px/25px Poppins, sans-serif;
 }
-.reservation-label { display: flex; align-items: center; justify-content: center; }
+.reservation-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--reservation-padding);
+  border-radius: inherit;
+}
 .reservation-link:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 #section-f53dc1c2 { padding-bottom: 70px; }
 .izi-bonus:nth-child(even) { --d: .1s; }
@@ -88,16 +96,31 @@ main:focus { outline: none; }
   html { scroll-padding-top: var(--announcement-height, 181px); }
   .announcement { padding: 5px; background: #242424; }
   .announcement-inner { background: #090d16; padding: 10px; }
-  .announcement-message { font-family: Montserrat, sans-serif; font-size: 17px; line-height: 22px; }
+  .announcement-message { font-family: "Montserrat Banner", Montserrat, sans-serif; font-size: 17px; line-height: 22px; }
   .reservation { margin: 18px 15px 5px; }
-  .reservation-link { width: 100%; padding: 16px 5px; border: 0; font-size: 18px; line-height: 30px; }
+  .reservation-link { --reservation-padding: 16px 5px; width: 100%; border: 0; font-size: 18px; line-height: 30px; }
   .page-section { padding: 10px; }
   #section-f53dc1c2 { padding-bottom: 30px; }
   .page-footer { padding: 32px 16px 40px; }
-  .footer-columns { padding: 0; }
-  .designer-credit { margin: 0; font-size: 7px; line-height: 18px; text-align: center; }
-  .footer-legal { margin: 0; font-size: 8px; line-height: 11px; }
-  .footer-legal p + p { margin-top: 11px; }
+  .footer-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding: 0; }
+  .designer-credit { margin: 0; font-size: 12px; line-height: 18px; letter-spacing: 1px; text-align: center; }
+  .footer-legal { margin: 0; font-size: 13px; line-height: 19px; }
+  .footer-legal p + p { margin-top: 14px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html { scroll-padding-top: var(--announcement-height, 80px); }
+  .announcement { padding: 3px; background: #242424; }
+  .announcement-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 24px);
+    padding: 6px 12px;
+    background: #090d16;
+  }
+  .announcement-message { font: 900 15px/19px "Montserrat Banner", Montserrat, sans-serif; }
+  .announcement .reservation { flex-shrink: 0; margin: 0; }
+  .announcement .reservation-link { --reservation-padding: 12px; border: 0; font-size: 15px; line-height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

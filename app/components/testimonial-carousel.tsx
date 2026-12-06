@@ -25,9 +25,10 @@ export function TestimonialCarousel({ children, total, portrait = false }: Carou
   const nativePlayer = useRef<HTMLVideoElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const stops = useRef<number[]>([]);
-  const [current, setCurrent] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [pageCount, setPageCount] = useState(0);
   const [hint, setHint] = useState(true);
-  const [scrollable, setScrollable] = useState(false);
+  const scrollable = pageCount > 1;
   const [video, setVideo] = useState<SelectedVideo | null>(null);
   const trackId = useId();
 
@@ -38,17 +39,22 @@ export function TestimonialCarousel({ children, total, portrait = false }: Carou
     const updatePosition = () => {
       const points = stops.current;
       const left = element.scrollLeft;
-      const end = points.at(-1) ?? 0;
       const nearest = points.reduce((best, point, index) =>
         Math.abs(point - left) < Math.abs(points[best] - left) ? index : best, 0);
-      setCurrent(end > 1 && left >= end - 1 ? total - 1 : nearest);
+      setCurrent(nearest);
     };
     const measure = () => {
       const cards = Array.from(element.children);
       const start = cards[0]?.getBoundingClientRect().left ?? 0;
       const end = element.scrollWidth - element.clientWidth;
-      stops.current = cards.map(card => Math.min(end, card.getBoundingClientRect().left - start));
-      setScrollable(end > 1);
+      const points = [0];
+      for (const card of cards) {
+        const offset = Math.min(end, card.getBoundingClientRect().left - start);
+        // Several cards can share the last reachable position on wider screens.
+        if (offset - points[points.length - 1] > 1) points.push(offset);
+      }
+      stops.current = points;
+      setPageCount(points.length);
       updatePosition();
     };
     measure();
@@ -140,9 +146,9 @@ export function TestimonialCarousel({ children, total, portrait = false }: Carou
           aria-label={portrait ? "Vidéo précédente" : "Témoignage précédent"} disabled={current === 0} onClick={() => move(-1)}>
           <Chevron />
         </button>
-        <span className="izi-count izi-mono" aria-live="polite" aria-atomic="true">{(current ?? 0) + 1} / {total}</span>
-        <button type="button" className={current !== null && hint ? "izi-next izi-hint" : "izi-next"} aria-controls={trackId}
-          aria-label={portrait ? "Vidéo suivante" : "Témoignage suivant"} disabled={current === total - 1} onClick={() => move(1)}>
+        <span className="izi-count izi-mono" aria-live="polite" aria-atomic="true">{pageCount > 0 && `${current + 1} / ${pageCount}`}</span>
+        <button type="button" className={scrollable && hint ? "izi-next izi-hint" : "izi-next"} aria-controls={trackId}
+          aria-label={portrait ? "Vidéo suivante" : "Témoignage suivant"} disabled={current + 1 >= pageCount} onClick={() => move(1)}>
           <Chevron next />
         </button>
       </div>
