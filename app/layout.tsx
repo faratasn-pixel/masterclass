@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.izisaas100.com"),
   title: "IZI SaaS Premium™ · Masterclass",
-  description: "La masterclass d’Amadou Fall pour créer et lancer ton premier SaaS avec l’IA en moins de 30 jours.",
-  icons: { icon: "/media/favicon.ico" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

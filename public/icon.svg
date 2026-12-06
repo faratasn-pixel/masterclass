@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>IZI SaaS Premium</title>
+  <defs>
+    <linearGradient id="violet" x2=".65" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#913dff"/>
+      <stop offset=".45" stop-color="#8022fe"/>
+      <stop offset="1" stop-color="#5020b0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#violet)"/>
+  <g transform="matrix(1 0 -.14 1 4.48 0)">
+    <path fill="#ede9fe" d="M8 16h7v32H8zM49 16h7v32h-7z"/>
+    <path fill="#fff" d="M19 16h26v6L29 41h16v7H19v-6l16-19H19z"/>
+  </g>
+</svg>

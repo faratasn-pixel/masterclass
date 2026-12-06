@@ -14,10 +14,38 @@ import "./page-frame.css";
 import "./masterclass.css";
 import "./motion.css";
 
-const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-export const metadata: Metadata = productionDomain
-  ? { alternates: { canonical: `https://${productionDomain}/` } }
-  : {};
+const title = "Masterclass IZI SaaS Premium™ · Lance ton premier SaaS avec l’IA";
+const description = "Crée et lance ton premier SaaS avec l’IA en moins de 30 jours. Découvre la méthode d’Amadou Fall, le programme de la masterclass et les témoignages des élèves.";
+const shareImage = {
+  url: "/media/izi-saas-premium-partage.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "Lance ton premier SaaS avec l’IA. La masterclass d’Amadou Fall et le programme IZI SaaS Premium.",
+};
+
+export const metadata: Metadata = {
+  title,
+  description,
+  authors: [{ name: "Amadou Fall" }],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "IZI SaaS Premium™",
+    url: "/",
+    title,
+    description,
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [shareImage],
+  },
+};
 
 function Announcement({ offer }: { offer: OfferSettings | null }) {
   return (
