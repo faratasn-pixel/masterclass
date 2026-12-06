@@ -1,9 +1,7 @@
 import "server-only";
 
-import { mkdirSync } from "node:fs";
-import { join, resolve } from "node:path";
-import type { DatabaseSync } from "node:sqlite";
 import { BlobPreconditionFailedError, get, list, put } from "@vercel/blob";
+import { getLocalDatabase } from "./local-database";
 import { MAX_OFFER_CAPACITY } from "./offer-quantities";
 
 export type OfferSettings = {
@@ -17,36 +15,6 @@ type OfferUpdate = Omit<OfferSettings, "revision">;
 
 export class InvalidOfferError extends Error {}
 export class OfferConflictError extends Error {}
-
-let database: DatabaseSync | undefined;
-
-async function getDatabase() {
-  const { DatabaseSync } = await import("node:sqlite");
-  if (database) return database;
-
-  const directory = resolve(/* turbopackIgnore: true */ process.env.OFFER_DATA_DIR || ".data");
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const connection = new DatabaseSync(join(directory, "offer.sqlite"));
-  try {
-    connection.exec(`
-      PRAGMA busy_timeout = 5000;
-      CREATE TABLE IF NOT EXISTS offer_settings (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND ${MAX_OFFER_CAPACITY}),
-        available INTEGER NOT NULL CHECK (available BETWEEN 0 AND capacity),
-        closed INTEGER NOT NULL CHECK (closed IN (0, 1)),
-        revision INTEGER NOT NULL CHECK (revision >= 0)
-      ) STRICT;
-      INSERT INTO offer_settings (id, capacity, available, closed, revision)
-      VALUES (1, 100, 100, 0, 0) ON CONFLICT (id) DO NOTHING;
-    `);
-  } catch (error) {
-    connection.close();
-    throw error;
-  }
-  database = connection;
-  return connection;
-}
 
 function validSettings(value: Partial<OfferSettings>): boolean {
   const { capacity, available, closed, revision } = value;
@@ -84,7 +52,7 @@ async function readBlobOffer(): Promise<{ settings: OfferSettings; etag: string 
 
 export async function readOffer(): Promise<OfferSettings> {
   if (process.env.VERCEL === "1") return (await readBlobOffer()).settings;
-  const row = (await getDatabase())
+  const row = (await getLocalDatabase())
     .prepare("SELECT capacity, available, closed, revision FROM offer_settings WHERE id = 1")
     .get();
   if (!row) throw new Error("La configuration de l’offre est introuvable.");
@@ -126,7 +94,7 @@ export async function saveOffer(settings: OfferUpdate, expectedRevision: number)
   }
 
   const { capacity, available, closed } = settings;
-  const update = (await getDatabase()).prepare(`
+  const update = (await getLocalDatabase()).prepare(`
     UPDATE offer_settings SET capacity = ?, available = ?, closed = ?, revision = revision + 1
     WHERE id = 1 AND revision = ?
   `);

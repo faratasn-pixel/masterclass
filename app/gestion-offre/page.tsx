@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const loginMessages = new Map([
   ["invalid-password", "Le mot de passe est incorrect. Réessaie."],
   ["not-configured", "L’accès privé doit être configuré sur le serveur avant la première connexion."],
-  ["login-required", "Connecte-toi pour modifier l’offre."],
+  ["login-required", "Connecte-toi pour accéder à la gestion de l’offre."],
   ["logged-out", "Tu es déconnecté."],
 ]);
 
@@ -99,7 +99,8 @@ export default async function OfferAdminPage({
           )}
         </header>
         {authenticated ? <OfferEditor message={message} /> : <Login message={message} />}
-        <nav className="admin-links" aria-label="Pages publiques de l’offre">
+        <nav className="admin-links" aria-label="Liens de la gestion de l’offre">
+          {authenticated && <a href="/gestion-offre/contacts.csv" className="admin-text-link">Télécharger les e-mails collectés (CSV)</a>}
           <a href="/" className="admin-text-link">Voir la page publique</a>
           {authenticated && <a href="/offre-fermee" className="admin-text-link">Aperçu de l’offre fermée</a>}
         </nav>
