@@ -59,7 +59,7 @@ body:has(.page) { margin: 0; background: #100e15; }
 .form { display: grid; gap: 24px; }
 .field { display: grid; gap: 7px; }
 .field label, .methods legend { font-size: .94rem; font-weight: 700; }
-.field :is(input, select) {
+.field input {
   width: 100%;
   min-height: 50px;
   border: 1px solid var(--line);
@@ -69,8 +69,7 @@ body:has(.page) { margin: 0; background: #100e15; }
   color: #211b2a;
   font: inherit;
 }
-.field input::placeholder, .field select:invalid { color: #71697c; }
-.field select { cursor: pointer; }
+.field input::placeholder { color: #71697c; }
 .field input[aria-invalid="true"] { border-color: #a1324b; }
 .help { margin: 0; color: #615969; font-size: .81rem; }
 .methods { min-width: 0; padding: 0; margin: 0; border: 0; }
@@ -112,7 +111,24 @@ body:has(.page) { margin: 0; background: #100e15; }
 .submit:hover { background: #5322a1; }
 .submit:active { background: #441a8a; }
 .error { margin: -10px 0 22px; padding: 10px 13px; border-inline-start: 3px solid #a1324b; background: #f9e8ed; color: #752238; font-size: .9rem; }
-.page :is(a, input, select, button):focus-visible, .choice:has(input:focus-visible) { outline: 3px solid #8963ca; outline-offset: 3px; }
+.page :is(a, input, button):focus-visible, .choice:has(input:focus-visible) { outline: 3px solid #8963ca; outline-offset: 3px; }
+
+.support { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.support h2 { margin: 0; font-size: 1rem; }
+.support p { margin: 4px 0; color: #615969; font-size: .875rem; }
+.support ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.support a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--accent);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.support a:hover { color: #441a8a; }
 
 .summary {
   grid-area: summary;

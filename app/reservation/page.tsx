@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isOfferClosed } from "../lib/offer";
-import { paymentCountries } from "../lib/payment";
 import { readPublicOffer } from "../lib/public-offer";
 import "../fonts.css";
 import styles from "./reservation.module.css";
@@ -14,9 +13,11 @@ export const metadata: Metadata = {
 
 const errorMessages = new Map([
   ["email", "Saisis une adresse e-mail valide pour continuer."],
-  ["choix", "Choisis ton pays et ton moyen de paiement pour continuer."],
+  ["choix", "Choisis la carte bancaire ou le Mobile Money pour continuer."],
   ["enregistrement", "L’enregistrement de ton adresse e-mail a échoué. Réessaie dans un instant."],
 ]);
+
+const supportNumbers = ["+221 76 976 68 25", "+221 76 627 89 26", "+221 70 668 21 85"];
 
 function Arrow() {
   return (
@@ -28,13 +29,12 @@ function Arrow() {
 }
 
 export default async function ReservationPage({ searchParams }: {
-  searchParams: Promise<{ erreur?: string | string[]; country?: string | string[]; method?: string | string[] }>;
+  searchParams: Promise<{ erreur?: string | string[]; method?: string | string[] }>;
 }) {
   await connection();
-  const [offer, { erreur, country, method }] = await Promise.all([readPublicOffer(), searchParams]);
+  const [offer, { erreur, method }] = await Promise.all([readPublicOffer(), searchParams]);
   if (!offer || isOfferClosed(offer)) redirect("/");
   const errorMessage = typeof erreur === "string" ? errorMessages.get(erreur) : undefined;
-  const selectedCountry = errorMessage && paymentCountries.some(option => option.value === country) ? country : "";
 
   return (
     <div className={styles.page}>
@@ -59,18 +59,8 @@ export default async function ReservationPage({ searchParams }: {
               <p className={styles.help} id="email-help">Nous enregistrons cette adresse pour ta réservation.</p>
             </div>
 
-            <div className={styles.field}>
-              <label htmlFor="country">Ton pays</label>
-              <select name="country" id="country" required defaultValue={selectedCountry}>
-                <option value="" disabled>Choisis ton pays</option>
-                {paymentCountries.map(country => (
-                  <option key={country.value} value={country.value}>{country.label}</option>
-                ))}
-              </select>
-            </div>
-
             <fieldset className={styles.methods}>
-              <legend>Ton moyen de paiement</legend>
+              <legend>Carte bancaire ou Mobile Money ?</legend>
               <div className={styles.options}>
                 <label className={styles.choice}>
                   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -90,8 +80,20 @@ export default async function ReservationPage({ searchParams }: {
                 </label>
               </div>
             </fieldset>
-            <button type="submit" className={styles.submit}>Continuer vers le paiement <Arrow /></button>
+            <button type="submit" className={styles.submit}>Continuer <Arrow /></button>
           </form>
+          <section className={styles.support} aria-labelledby="support-title">
+            <h2 id="support-title">Un souci après ton paiement ?</h2>
+            <p>Contacte l’équipe IZI SaaS sur WhatsApp.</p>
+            <ul>
+              {supportNumbers.map(number => (
+                <li key={number}>
+                  <a href={`https://wa.me/${number.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
+                    aria-label={`Contacter le support sur WhatsApp au ${number}`}>{number}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </section>
 
         <aside className={styles.summary} aria-label="La masterclass réservée">

@@ -26,13 +26,12 @@ export async function POST(request: Request) {
   if (!offer || isOfferClosed(offer)) return seeOther("/");
 
   const form = await request.formData().catch(() => null);
-  const country = form?.get("country");
   const method = form?.get("method");
-  if (typeof country !== "string" || typeof method !== "string") return seeOther("/reservation?erreur=choix");
-  const checkoutUrl = getCheckoutUrl(country, method);
+  if (typeof method !== "string") return seeOther("/reservation?erreur=choix");
+  const checkoutUrl = getCheckoutUrl(method);
   if (!checkoutUrl) return seeOther("/reservation?erreur=choix");
 
-  const choices = new URLSearchParams({ country, method });
+  const choices = new URLSearchParams({ method });
   const email = normalizeReservationEmail(form?.get("email"));
   if (!email) return seeOther(`/reservation?erreur=email&${choices}`);
   try {

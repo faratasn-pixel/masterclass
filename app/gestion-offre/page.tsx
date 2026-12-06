@@ -3,6 +3,7 @@ import { isOfferClosed, readOffer } from "../lib/offer";
 import { MAX_OFFER_CAPACITY } from "../lib/offer-quantities";
 import { isOfferAdmin } from "../lib/offer-admin";
 import { loginOfferAdmin, logoutOfferAdmin } from "./actions";
+import { ContactList } from "./contact-list";
 import { OfferForm } from "./offer-form";
 import "../fonts.css";
 import "./gestion-offre.css";
@@ -82,10 +83,11 @@ async function OfferEditor({ message }: { message?: string }) {
 export default async function OfferAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string | string[] }>;
+  searchParams: Promise<{ message?: string | string[]; contacts?: string | string[] }>;
 }) {
   const [authenticated, params] = await Promise.all([isOfferAdmin(), searchParams]);
   const message = typeof params.message === "string" ? params.message : undefined;
+  const cursor = typeof params.contacts === "string" && /^\d{1,9}$/.test(params.contacts) ? params.contacts : undefined;
 
   return (
     <main className="offer-admin">
@@ -98,9 +100,13 @@ export default async function OfferAdminPage({
             </form>
           )}
         </header>
-        {authenticated ? <OfferEditor message={message} /> : <Login message={message} />}
+        {authenticated ? (
+          <>
+            <OfferEditor message={message} />
+            <ContactList cursor={cursor} message={message} />
+          </>
+        ) : <Login message={message} />}
         <nav className="admin-links" aria-label="Liens de la gestion de l’offre">
-          {authenticated && <a href="/gestion-offre/contacts.csv" className="admin-text-link">Télécharger les e-mails collectés (CSV)</a>}
           <a href="/" className="admin-text-link">Voir la page publique</a>
           {authenticated && <a href="/offre-fermee" className="admin-text-link">Aperçu de l’offre fermée</a>}
         </nav>

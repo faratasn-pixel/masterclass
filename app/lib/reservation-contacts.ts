@@ -3,9 +3,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { get, head, list, put } from "@vercel/blob";
 import { getLocalDatabase } from "./local-database";
+import { listNeonContacts, readNeonContacts, saveNeonContacts, type ReservationContact } from "./neon-reservation-contacts";
 import { normalizeReservationEmail } from "./reservation-email";
-
-type ReservationContact = { email: string; capturedAt: string };
 
 function contactPrefix() {
   const environment = process.env.VERCEL_ENV === "production" ? "production" : "preview";
@@ -14,6 +13,10 @@ function contactPrefix() {
 
 export async function captureReservationEmail(email: string): Promise<void> {
   const capturedAt = new Date().toISOString();
+  if (process.env.DATABASE_URL) {
+    await saveNeonContacts([{ email, capturedAt }]);
+    return;
+  }
   if (process.env.VERCEL !== "1") {
     const database = await getLocalDatabase();
     database.prepare(`
@@ -47,11 +50,11 @@ async function readContactBlob(pathname: string): Promise<ReservationContact> {
   return { email: contact.email, capturedAt: contact.capturedAt };
 }
 
-export async function* listReservationContacts(): AsyncGenerator<ReservationContact> {
+async function* listLegacyContacts(skip = 0): AsyncGenerator<ReservationContact> {
   if (process.env.VERCEL !== "1") {
     const database = await getLocalDatabase();
-    const contacts = database.prepare("SELECT email, captured_at FROM reservation_contacts ORDER BY email");
-    for (const row of contacts.iterate()) {
+    const contacts = database.prepare("SELECT email, captured_at FROM reservation_contacts ORDER BY captured_at DESC, email LIMIT -1 OFFSET ?");
+    for (const row of contacts.iterate(skip)) {
       yield { email: String(row.email), capturedAt: String(row.captured_at) };
     }
     return;
@@ -62,7 +65,47 @@ export async function* listReservationContacts(): AsyncGenerator<ReservationCont
   do {
     const page = await list({ prefix, cursor, limit: 16 });
     const files = page.blobs.filter(blob => blob.pathname.endsWith(".json"));
-    yield* await Promise.all(files.map(blob => readContactBlob(blob.pathname)));
+    const remaining = files.slice(skip);
+    skip = Math.max(0, skip - files.length);
+    yield* await Promise.all(remaining.map(blob => readContactBlob(blob.pathname)));
     cursor = page.cursor;
   } while (cursor);
+}
+
+export async function* listReservationContacts(): AsyncGenerator<ReservationContact> {
+  yield* process.env.DATABASE_URL ? listNeonContacts() : listLegacyContacts();
+}
+
+export async function readReservationContactsPage(cursor?: string) {
+  const limit = 25;
+  const parsed = Number(cursor);
+  const offset = Number.isSafeInteger(parsed) && parsed >= 0 && parsed <= Number.MAX_SAFE_INTEGER - limit ? parsed : 0;
+  let contacts: ReservationContact[];
+  if (process.env.DATABASE_URL) {
+    contacts = await readNeonContacts(offset, limit + 1);
+  } else {
+    contacts = [];
+    for await (const contact of listLegacyContacts(offset)) {
+      contacts.push(contact);
+      if (contacts.length > limit) break;
+    }
+  }
+  return {
+    contacts: contacts.slice(0, limit),
+    nextCursor: contacts.length > limit ? String(offset + limit) : null,
+    previousCursor: offset > 0 ? String(Math.max(0, offset - limit)) : null,
+  };
+}
+
+export async function importLegacyReservationContacts(): Promise<void> {
+  if (!process.env.DATABASE_URL) throw new Error("La connexion à Neon est absente.");
+  let batch: ReservationContact[] = [];
+  for await (const contact of listLegacyContacts()) {
+    batch.push(contact);
+    if (batch.length === 100) {
+      await saveNeonContacts(batch);
+      batch = [];
+    }
+  }
+  await saveNeonContacts(batch);
 }
