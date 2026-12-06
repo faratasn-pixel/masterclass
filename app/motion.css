@@ -1,0 +1,69 @@
+/* An open player occupies exactly the thumbnail's slot in its flex card. */
+.izi-testi:has(> .inline-player) > .izi-video {
+  display: none;
+}
+
+.inline-player {
+  order: -1;
+  clip-path: none;
+}
+
+.inline-player video, .izi .inline-player iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: #08060b;
+}
+
+.player-close {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.45);
+  background: rgba(13,8,23,.85);
+  color: white;
+  cursor: pointer;
+}
+
+.izi-video:focus-visible .izi-play,
+.izi-carousel-nav button:focus-visible,
+.player-close:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.izi-testis:focus-visible {
+  outline: 2px solid var(--izi-lilac-2, #c4b5fd);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-entering {
+    animation: content-appear 340ms cubic-bezier(.2,.7,.2,1) var(--d, 0s);
+  }
+
+  .izi-testis { scroll-behavior: smooth; }
+}
+
+@media (max-width: 760px) {
+  .izi-testis .is-entering { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, .izi-testis { scroll-behavior: auto; }
+}
+
+@keyframes content-appear {
+  from { opacity: .84; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

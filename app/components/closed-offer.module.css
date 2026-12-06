@@ -1,0 +1,38 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--izi-bg);
+}
+
+.page .banner {
+  position: relative;
+}
+
+.banner .bannerInner {
+  padding-block: clamp(14px, 2vw, 24px);
+}
+
+.page :global(.izi).hero {
+  flex: 1;
+  align-content: center;
+  padding-block: clamp(44px, 6vw, 84px);
+}
+
+.hero .signature {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.signature .dot {
+  flex: none;
+  animation: none;
+}
+
+.hero .message {
+  text-wrap: balance;
+}
+
+.hero .bundle {
+  width: min(620px, 100%);
+}
