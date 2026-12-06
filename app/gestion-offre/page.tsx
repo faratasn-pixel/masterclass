@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { isOfferClosed, MAX_OFFER_CAPACITY, readOffer } from "../lib/offer";
+import { isOfferClosed, readOffer } from "../lib/offer";
+import { MAX_OFFER_CAPACITY } from "../lib/offer-quantities";
 import { isOfferAdmin } from "../lib/offer-admin";
-import { loginOfferAdmin, logoutOfferAdmin, updateOffer } from "./actions";
+import { loginOfferAdmin, logoutOfferAdmin } from "./actions";
+import { OfferForm } from "./offer-form";
 import "../fonts.css";
 import "./gestion-offre.css";
 
@@ -69,31 +71,10 @@ async function OfferEditor({ message }: { message?: string }) {
         {closed ? "Inscriptions fermées" : "Inscriptions ouvertes"}
         {offer.available === 0 && " · Toutes les places sont prises"}
       </p>
-      <Feedback code={message} authenticated />
-      <form action={updateOffer} className="admin-form" key={offer.revision}>
-        <input type="hidden" name="revision" value={offer.revision} />
-        <div className="admin-quantities">
-          <label className="admin-field">
-            Nombre total de places
-            <input name="capacity" type="number" inputMode="numeric" min="1" max={MAX_OFFER_CAPACITY} step="1" defaultValue={offer.capacity} required />
-          </label>
-          <label className="admin-field">
-            Places disponibles
-            <input name="available" type="number" inputMode="numeric" min="0" max={MAX_OFFER_CAPACITY} step="1" defaultValue={offer.available} aria-describedby="auto-close" required />
-          </label>
-        </div>
-        <p id="auto-close" className="admin-help">À 0 place disponible, les inscriptions ferment automatiquement.</p>
-        <div className="admin-closure">
-          <label className="admin-check">
-            <input type="checkbox" name="closed" defaultChecked={offer.closed} aria-describedby="manual-close" />
-            Fermer les inscriptions manuellement
-          </label>
-          <p id="manual-close" className="admin-help">
-            Tu peux fermer l’offre en gardant les places restantes. Pour la rouvrir, décoche cette case et indique au moins une place disponible.
-          </p>
-        </div>
-        <button type="submit" className="admin-primary">Enregistrer les modifications</button>
-      </form>
+      <p className="admin-help">Compteur publié <strong>{offer.available}/{offer.capacity}</strong></p>
+      <OfferForm key={offer.revision} offer={offer}>
+        <Feedback code={message} authenticated />
+      </OfferForm>
     </section>
   );
 }

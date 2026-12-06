@@ -70,9 +70,12 @@ body:has(.offer-admin) {
 
 .offer-admin h1 + .admin-help { margin-top: 12px; }
 .offer-admin .admin-form { margin-top: 26px; }
-.offer-admin .admin-quantities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.offer-admin .admin-quantities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
 .offer-admin .admin-quantities + .admin-help { margin-top: 10px; }
 .offer-admin .admin-field { display: grid; gap: 7px; font-weight: 700; }
+.offer-admin .admin-field-error { color: #ffb9ad; font-size: .9rem; font-weight: 400; }
+.offer-admin .admin-field input[aria-invalid="true"] { border-color: #ffb9ad; }
+.offer-admin .admin-preview { margin-top: 18px; color: var(--admin-accent); }
 
 .offer-admin .admin-field input {
   width: 100%;

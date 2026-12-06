@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { BlobPreconditionFailedError, get, list, put } from "@vercel/blob";
+import { MAX_OFFER_CAPACITY } from "./offer-quantities";
 
 export type OfferSettings = {
   capacity: number;
@@ -14,7 +15,6 @@ export type OfferSettings = {
 
 type OfferUpdate = Omit<OfferSettings, "revision">;
 
-export const MAX_OFFER_CAPACITY = 1_000_000;
 export class InvalidOfferError extends Error {}
 export class OfferConflictError extends Error {}
 

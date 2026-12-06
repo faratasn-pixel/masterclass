@@ -3,14 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endOfferSession, isOfferAdmin, startOfferSession } from "../lib/offer-admin";
-import { InvalidOfferError, OfferConflictError, saveOffer } from "../lib/offer";
+import { OfferConflictError, readOffer, saveOffer } from "../lib/offer";
+import { resolveQuantities, type OfferFormState } from "../lib/offer-quantities";
 
 const adminPath = "/gestion-offre";
-
-function integerField(form: FormData, name: string) {
-  const value = form.get(name);
-  return typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
-}
 
 export async function loginOfferAdmin(form: FormData) {
   const result = await startOfferSession(form.get("password"));
@@ -18,24 +14,31 @@ export async function loginOfferAdmin(form: FormData) {
   redirect(adminPath);
 }
 
-export async function updateOffer(form: FormData) {
+export async function updateOffer(_previous: OfferFormState, form: FormData): Promise<OfferFormState> {
   if (!await isOfferAdmin()) redirect(`${adminPath}?message=login-required`);
+  const capacity = form.get("capacity");
+  const available = form.get("available");
   const closed = form.get("closed");
-  if (closed !== null && closed !== "on" && closed !== "true") {
-    redirect(`${adminPath}?message=invalid-values`);
-  }
+  const revision = form.get("revision");
+  const draft = {
+    capacity: typeof capacity === "string" ? capacity : "",
+    available: typeof available === "string" ? available : "",
+    closed: closed !== null,
+  };
 
   try {
-    await saveOffer({
-      capacity: integerField(form, "capacity"),
-      available: integerField(form, "available"),
-      closed: closed !== null,
-    }, integerField(form, "revision"));
+    const published = await readOffer();
+    if (revision !== String(published.revision)) throw new OfferConflictError();
+    if (closed !== null && closed !== "on" && closed !== "true") {
+      return { draft, errors: { form: "Vérifie le réglage de fermeture des inscriptions." } };
+    }
+    const quantities = resolveQuantities(published, draft);
+    if ("errors" in quantities) return { draft, errors: quantities.errors };
+    await saveOffer({ ...quantities, closed: draft.closed }, published.revision);
   } catch (error) {
-    if (error instanceof InvalidOfferError) redirect(`${adminPath}?message=invalid-values`);
     if (error instanceof OfferConflictError) redirect(`${adminPath}?message=conflict`);
     console.error("Échec de l’enregistrement de l’offre", error);
-    redirect(`${adminPath}?message=storage-error`);
+    return { draft, errors: { form: "L’enregistrement a échoué. Ta saisie est conservée. Réessaie dans un instant." } };
   }
 
   revalidatePath("/");
