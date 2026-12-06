@@ -119,7 +119,7 @@ export default async function OfferAdminPage({
         </header>
         {authenticated ? <OfferEditor message={message} /> : <Login message={message} />}
         <nav className="admin-links" aria-label="Pages publiques de l’offre">
-          <a href="/pdv_masterclass" className="admin-text-link">Voir la page publique</a>
+          <a href="/" className="admin-text-link">Voir la page publique</a>
           {authenticated && <a href="/offre-fermee" className="admin-text-link">Aperçu de l’offre fermée</a>}
         </nav>
       </div>

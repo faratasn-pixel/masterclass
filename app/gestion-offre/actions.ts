@@ -39,7 +39,6 @@ export async function updateOffer(form: FormData) {
   }
 
   revalidatePath("/");
-  revalidatePath("/pdv_masterclass");
   revalidatePath(adminPath);
   redirect(`${adminPath}?message=saved`);
 }
