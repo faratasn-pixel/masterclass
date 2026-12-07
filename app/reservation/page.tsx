@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const supportNumbers = ["+221 76 627 89 26", "+221 70 668 21 85"];
+const supportNumbers = ["+221 70 709 14 69", "+221 76 627 89 26"];
+const supportEmail = "amadoufinances@gmail.com";
 
 function Arrow() {
   return (
@@ -69,6 +70,9 @@ export default async function ReservationPage() {
                 </li>
               ))}
             </ul>
+            <p>Pour tout problème, tu peux aussi écrire à Amadou à l’adresse{" "}
+              <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+            </p>
           </section>
         </section>
 
