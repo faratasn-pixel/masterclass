@@ -1,8 +1,8 @@
-const bictorysUrl = "https://api.bictorys.com/paymentlink-management/v1/pay/0a2af05b-cf17-48ad-ad8c-e432958a7099?token=HfzVXCUaJpVVUSE284U";
+const stripeUrl = "https://buy.stripe.com/00w5kE8Gn8G0caT6cV28801";
 const chariowUrl = "https://hnjqtdmg.mychariow.shop/prd_fojahuri";
 
 export function getCheckoutUrl(method: string | null): string | null {
-  if (method === "card") return bictorysUrl;
+  if (method === "card") return stripeUrl;
   if (method === "mobile-money") return chariowUrl;
   return null;
 }

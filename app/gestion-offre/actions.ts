@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { endOfferSession, isOfferAdmin, startOfferSession } from "../lib/offer-admin";
 import { OfferConflictError, readOffer, saveOffer } from "../lib/offer";
 import { resolveQuantities, type OfferFormState } from "../lib/offer-quantities";
-import { importLegacyReservationContacts } from "../lib/reservation-contacts";
 
 const adminPath = "/gestion-offre";
 
@@ -50,16 +49,4 @@ export async function updateOffer(_previous: OfferFormState, form: FormData): Pr
 export async function logoutOfferAdmin() {
   await endOfferSession();
   redirect(`${adminPath}?message=logged-out`);
-}
-
-export async function importHistoricalContacts() {
-  if (!await isOfferAdmin()) redirect(`${adminPath}?message=login-required`);
-  try {
-    await importLegacyReservationContacts();
-  } catch (error) {
-    console.error("Import des contacts indisponible", error instanceof Error ? error.name : "Erreur de stockage");
-    redirect(`${adminPath}?message=contacts-import-error#contacts`);
-  }
-  revalidatePath(adminPath);
-  redirect(`${adminPath}?message=contacts-imported#contacts`);
 }

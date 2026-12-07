@@ -1,32 +1,33 @@
 import { readReservationContactsPage } from "../lib/reservation-contacts";
-import { importHistoricalContacts } from "./actions";
 
 const captureDate = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "short", timeStyle: "short", timeZone: "Africa/Dakar",
 });
 
-function pageHref(cursor: string) {
-  return cursor === "0" ? "/gestion-offre#contacts" : `/gestion-offre?contacts=${encodeURIComponent(cursor)}#contacts`;
+function pageHref(cursor: string, legacy: boolean) {
+  const params = new URLSearchParams();
+  if (legacy) params.set("source", "archives");
+  if (cursor !== "0") params.set("contacts", cursor);
+  return `/gestion-offre${params.size ? "?" + params : ""}#contacts`;
 }
 
-export async function ContactList({ cursor, message }: { cursor?: string; message?: string }) {
-  const page = await readReservationContactsPage(cursor).catch(() => null);
+export async function ContactList({ cursor, legacy }: { cursor?: string; legacy: boolean }) {
+  const page = await readReservationContactsPage(cursor, legacy).catch(() => null);
   return (
     <section className="admin-panel admin-contacts" id="contacts" aria-labelledby="contacts-title">
-      <h2 id="contacts-title">Adresses e-mail collectées</h2>
+      <h2 id="contacts-title">Historique des adresses e-mail</h2>
+      {process.env.DATABASE_URL && (
+        <nav className="admin-contact-actions" aria-label="Source des adresses">
+          <a href={pageHref("0", false)} className="admin-text-link" aria-current={!legacy ? "page" : undefined}>Neon</a>
+          <a href={pageHref("0", true)} className="admin-text-link" aria-current={legacy ? "page" : undefined}>Stockage précédent</a>
+        </nav>
+      )}
       <div className="admin-contact-actions">
-        <a href="/gestion-offre/contacts.csv" className="admin-text-link">Télécharger les e-mails collectés (CSV)</a>
-        {process.env.DATABASE_URL && (
-          <form action={importHistoricalContacts}>
-            <button type="submit" className="admin-text-link">Importer les anciennes adresses</button>
-          </form>
-        )}
+        <a href={legacy ? "/gestion-offre/contacts.csv?source=archives" : "/gestion-offre/contacts.csv"} className="admin-text-link">Télécharger les e-mails collectés (CSV)</a>
       </div>
-      {message === "contacts-imported" && <p className="admin-feedback" role="status">L’import des anciennes adresses est terminé.</p>}
-      {message === "contacts-import-error" && <p className="admin-feedback" role="alert">L’import a échoué. Tu peux le relancer.</p>}
       {!page && <p className="admin-feedback" role="alert">La liste des adresses est momentanément indisponible.</p>}
       {page && page.contacts.length === 0 && (
-        <p className="admin-help">{page.previousCursor ? "Aucune adresse sur cette page." : "Aucune adresse collectée pour le moment."}</p>
+        <p className="admin-help">{page.previousCursor ? "Aucune adresse sur cette page." : "Aucune adresse dans cet historique."}</p>
       )}
       {page && page.contacts.length > 0 && (
         <table aria-labelledby="contacts-title">
@@ -43,8 +44,8 @@ export async function ContactList({ cursor, message }: { cursor?: string; messag
       )}
       {page && (page.previousCursor !== null || page.nextCursor !== null) && (
         <nav className="admin-links" aria-label="Pages des adresses collectées">
-          {page.previousCursor !== null && <a className="admin-text-link" href={pageHref(page.previousCursor)}>Page précédente</a>}
-          {page.nextCursor !== null && <a className="admin-text-link" href={pageHref(page.nextCursor)}>Page suivante</a>}
+          {page.previousCursor !== null && <a className="admin-text-link" href={pageHref(page.previousCursor, legacy)}>Page précédente</a>}
+          {page.nextCursor !== null && <a className="admin-text-link" href={pageHref(page.nextCursor, legacy)}>Page suivante</a>}
         </nav>
       )}
     </section>

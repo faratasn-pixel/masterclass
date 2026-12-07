@@ -2,8 +2,6 @@ import { connection } from "next/server";
 import { isOfferClosed } from "../../lib/offer";
 import { getCheckoutUrl } from "../../lib/payment";
 import { readPublicOffer } from "../../lib/public-offer";
-import { captureReservationEmail } from "../../lib/reservation-contacts";
-import { normalizeReservationEmail } from "../../lib/reservation-email";
 
 function seeOther(location: string) {
   return new Response(null, {
@@ -15,30 +13,20 @@ function seeOther(location: string) {
   });
 }
 
-// Older copies of the reservation page submitted a GET without an email.
-export function GET() {
-  return seeOther("/reservation");
-}
-
-export async function POST(request: Request) {
+async function checkout(method: string | null) {
   await connection();
   const offer = await readPublicOffer();
   if (!offer || isOfferClosed(offer)) return seeOther("/");
+  return seeOther(getCheckoutUrl(method) ?? "/reservation");
+}
 
+export function GET(request: Request) {
+  return checkout(new URL(request.url).searchParams.get("method"));
+}
+
+// A visitor may still have the previous reservation form open.
+export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const method = form?.get("method");
-  if (typeof method !== "string") return seeOther("/reservation?erreur=choix");
-  const checkoutUrl = getCheckoutUrl(method);
-  if (!checkoutUrl) return seeOther("/reservation?erreur=choix");
-
-  const choices = new URLSearchParams({ method });
-  const email = normalizeReservationEmail(form?.get("email"));
-  if (!email) return seeOther(`/reservation?erreur=email&${choices}`);
-  try {
-    await captureReservationEmail(email);
-  } catch (error) {
-    console.error("Enregistrement du contact indisponible", error instanceof Error ? error.name : "Erreur de stockage");
-    return seeOther(`/reservation?erreur=enregistrement&${choices}`);
-  }
-  return seeOther(checkoutUrl);
+  return checkout(typeof method === "string" ? method : null);
 }

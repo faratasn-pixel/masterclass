@@ -83,7 +83,7 @@ async function OfferEditor({ message }: { message?: string }) {
 export default async function OfferAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string | string[]; contacts?: string | string[] }>;
+  searchParams: Promise<{ message?: string | string[]; contacts?: string | string[]; source?: string | string[] }>;
 }) {
   const [authenticated, params] = await Promise.all([isOfferAdmin(), searchParams]);
   const message = typeof params.message === "string" ? params.message : undefined;
@@ -103,7 +103,7 @@ export default async function OfferAdminPage({
         {authenticated ? (
           <>
             <OfferEditor message={message} />
-            <ContactList cursor={cursor} message={message} />
+            <ContactList cursor={cursor} legacy={params.source === "archives"} />
           </>
         ) : <Login message={message} />}
         <nav className="admin-links" aria-label="Liens de la gestion de l’offre">

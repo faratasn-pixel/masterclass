@@ -4,7 +4,7 @@ import { formatContactsCsv } from "./format";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!await isOfferAdmin()) {
     return new Response(null, {
       status: 303,
@@ -13,7 +13,8 @@ export async function GET() {
   }
 
   try {
-    const csv = await formatContactsCsv(listReservationContacts());
+    const legacy = new URL(request.url).searchParams.get("source") === "archives";
+    const csv = await formatContactsCsv(listReservationContacts(legacy));
     return new Response(csv, {
       headers: {
         ...privateHeaders,

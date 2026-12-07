@@ -1,19 +1,30 @@
 import "server-only";
 
-import { mkdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, statSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { MAX_OFFER_CAPACITY } from "./offer-quantities";
 
 let database: DatabaseSync | undefined;
 
+function databasePath() {
+  return resolve(/* turbopackIgnore: true */ process.env.OFFER_DATA_DIR || ".data", "offer.sqlite");
+}
+
+export async function openLocalContactArchive() {
+  const path = databasePath();
+  if (!statSync(path, { throwIfNoEntry: false })) return null;
+  const { DatabaseSync } = await import("node:sqlite");
+  return new DatabaseSync(path, { readOnly: true });
+}
+
 export async function getLocalDatabase() {
   const { DatabaseSync } = await import("node:sqlite");
   if (database) return database;
 
-  const directory = resolve(/* turbopackIgnore: true */ process.env.OFFER_DATA_DIR || ".data");
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const connection = new DatabaseSync(join(directory, "offer.sqlite"));
+  const path = databasePath();
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  const connection = new DatabaseSync(path);
   try {
     connection.exec(`
       PRAGMA busy_timeout = 5000;
@@ -26,10 +37,6 @@ export async function getLocalDatabase() {
       ) STRICT;
       INSERT INTO offer_settings (id, capacity, available, closed, revision)
       VALUES (1, 100, 100, 0, 0) ON CONFLICT (id) DO NOTHING;
-      CREATE TABLE IF NOT EXISTS reservation_contacts (
-        email TEXT PRIMARY KEY,
-        captured_at TEXT NOT NULL
-      ) STRICT;
     `);
   } catch (error) {
     connection.close();

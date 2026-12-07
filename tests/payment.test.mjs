@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getCheckoutUrl } from "../app/lib/payment.ts";
 
-const bictorysUrl = "https://api.bictorys.com/paymentlink-management/v1/pay/0a2af05b-cf17-48ad-ad8c-e432958a7099?token=HfzVXCUaJpVVUSE284U";
+const stripeUrl = "https://buy.stripe.com/00w5kE8Gn8G0caT6cV28801";
 const chariowUrl = "https://hnjqtdmg.mychariow.shop/prd_fojahuri";
 
-test("la carte bancaire utilise Bictorys", () => {
-  assert.equal(getCheckoutUrl("card"), bictorysUrl);
+test("la carte bancaire utilise le lien Stripe de la masterclass", () => {
+  assert.equal(getCheckoutUrl("card"), stripeUrl);
 });
 
 test("le Mobile Money utilise Chariow", () => {
