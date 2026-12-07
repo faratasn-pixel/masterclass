@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const supportNumbers = ["+221 76 976 68 25", "+221 76 627 89 26", "+221 70 668 21 85"];
+const supportNumbers = ["+221 76 627 89 26", "+221 70 668 21 85"];
 
 function Arrow() {
   return (
