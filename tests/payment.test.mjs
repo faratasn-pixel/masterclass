@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getCheckoutUrl } from "../app/lib/payment.ts";
 
-const stripeUrl = "https://buy.stripe.com/00w5kE8Gn8G0caT6cV28801";
+const stripeUrl = "https://buy.stripe.com/5kQ6oI1dV8G01wfeJr28802";
 const chariowUrl = "https://hnjqtdmg.mychariow.shop/prd_fojahuri";
 
 test("la carte bancaire utilise le lien Stripe de la masterclass", () => {

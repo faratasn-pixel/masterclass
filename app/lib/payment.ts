@@ -1,4 +1,4 @@
-const stripeUrl = "https://buy.stripe.com/00w5kE8Gn8G0caT6cV28801";
+const stripeUrl = "https://buy.stripe.com/5kQ6oI1dV8G01wfeJr28802";
 const chariowUrl = "https://hnjqtdmg.mychariow.shop/prd_fojahuri";
 
 export function getCheckoutUrl(method: string | null): string | null {
