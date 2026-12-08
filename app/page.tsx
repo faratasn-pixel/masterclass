@@ -55,7 +55,7 @@ function Announcement({ offer }: { offer: OfferSettings | null }) {
           <>
             <p className="announcement-message" id="text-2c334b7b">
               ⚠️ <strong className="announcement-white">Attention : </strong>
-              <strong className="announcement-red">{offer.available}/{offer.capacity} {offer.available === 1 ? "Place disponible" : "Places disponibles"}</strong>
+              <strong className="announcement-red">{offer.available}/{offer.capacity} {offer.available === 1 ? "place supplémentaire disponible" : "places supplémentaires disponibles"}</strong>
               <strong>. Offre Valable Jusqu'</strong><span className="announcement-white">à</span><strong> Demain 00H !!</strong>
             </p>
             <ReservationLink id="button-bd0523af" />
